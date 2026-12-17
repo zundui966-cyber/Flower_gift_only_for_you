@@ -1,0 +1,342 @@
+<!doctype html>
+<html lang="mn"><head><meta charset="utf-8"><title>Цэцэгшиг чамдаа</title>
+<meta name="claude:search" content="Амьд 3D цэцэг. Дэлбээ бүр «Би чамд хайртай» гэдгийг өөр хэлээр хэлнэ. Дэлбээн дээр дарж ойртуулан үзэх, хэлний бүлгээр болон цагаан толгойн дарааллаар хайх боломжтой. Шөнийн нил ягаан, ягаан, алтлаг өнгөтэй дижитал цэцэрлэг.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,500;1,300&family=Jost:wght@300;400&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0d0419;--ink:#f6e9f2;--mute:#cfa9cc;--gold:#f1dcb0;--pink:#ff9ccf;--glass:rgba(28,10,46,.62);
+--serif:"Cormorant Garamond","Noto Serif",Georgia,serif;--sans:"Jost","Noto Sans","Noto Sans CJK SC","Segoe UI",system-ui,sans-serif;
+color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*,*::before,*::after{box-sizing:inherit}
+html,body{height:100%;margin:0;overflow:hidden}
+body{background:radial-gradient(ellipse at 50% 42%,#44165f 0%,#220b3a 46%,var(--bg) 100%);color:var(--ink);font-family:var(--sans);font-weight:300}
+canvas#cv{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:manipulation}
+#dim{position:fixed;inset:0;pointer-events:none;opacity:0;transition:opacity 1s;background:rgba(13,4,25,.5);
+-webkit-backdrop-filter:blur(7px);backdrop-filter:blur(7px);-webkit-mask-image:radial-gradient(circle at 50% 42%,transparent 12%,#000 58%);mask-image:radial-gradient(circle at 50% 42%,transparent 12%,#000 58%)}
+body.focus #dim{opacity:1}
+.fade{opacity:0;transition:opacity 2.2s ease,transform 2.2s ease}
+body.ready .fade{opacity:1}
+header{position:fixed;top:calc(env(safe-area-inset-top,0px) + 4.5vh);left:0;right:0;text-align:center;pointer-events:none;padding:0 16px}
+h1{margin:0;font:300 clamp(1.9rem,6vw,4.2rem)/1.05 var(--serif);letter-spacing:.3em;padding-left:.3em;color:var(--gold);text-shadow:0 0 38px rgba(255,140,200,.45)}
+header p{margin:.9em 0 0;font-size:clamp(.62rem,1.7vw,.86rem);letter-spacing:.32em;color:var(--mute)}
+footer{position:fixed;left:0;right:0;bottom:calc(env(safe-area-inset-bottom,0px) + 3.5vh);text-align:center;padding:0 20px;pointer-events:none}
+footer q{display:block;quotes:none;font:italic 300 clamp(1.05rem,2.6vw,1.45rem)/1.35 var(--serif);color:#f3d7ea;max-width:30em;margin:0 auto 1.1rem}
+button{font:inherit;cursor:pointer;color:inherit}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+.cta{pointer-events:auto;min-height:48px;padding:.85rem 2rem;border-radius:999px;border:1px solid rgba(241,220,176,.7);background:rgba(255,255,255,.04);color:var(--gold);letter-spacing:.24em;font-size:.76rem;transition:background .4s,color .4s,box-shadow .4s}
+.cta:hover{background:var(--gold);color:#2a0c3a;box-shadow:0 0 30px rgba(241,220,176,.4)}
+#snd{position:fixed;top:calc(env(safe-area-inset-top,0px) + 14px);right:14px;min-height:44px;padding:0 1rem;border-radius:999px;border:1px solid rgba(255,255,255,.25);background:var(--glass);font-size:.78rem;letter-spacing:.08em;z-index:5}
+#snd[aria-pressed=true]{border-color:var(--gold);color:var(--gold)}
+#detail{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 18px);width:min(560px,calc(100% - 28px));transform:translate(-50%,30px);opacity:0;pointer-events:none;text-align:center;padding:22px 24px 20px;border-radius:22px;background:var(--glass);border:1px solid rgba(241,220,176,.25);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);transition:opacity .9s .5s,transform .9s .5s;z-index:4}
+body.focus #detail{opacity:1;transform:translate(-50%,0);pointer-events:auto}
+#dName{font-size:.8rem;letter-spacing:.34em;color:var(--mute);margin:0}
+#dText{font:300 clamp(2rem,7vw,3.4rem)/1.15 var(--serif);margin:.25em 0 .15em;color:#fff;text-shadow:0 0 30px rgba(255,140,200,.5);word-break:break-word}
+#dPron{font:italic 300 1.2rem var(--serif);color:var(--gold);margin:0}
+#dNote{margin:.9em 0 0;font-size:.86rem;line-height:1.6;color:var(--mute)}
+.back{margin-top:1rem;min-height:44px;padding:0 1.5rem;border-radius:999px;border:1px solid rgba(255,255,255,.3);background:transparent;letter-spacing:.14em;font-size:.76rem}
+.back:hover{background:rgba(255,255,255,.1)}
+#explore{position:fixed;inset:0;z-index:6;display:flex;flex-direction:column;padding:calc(env(safe-area-inset-top,0px) + 18px) clamp(14px,4vw,48px) calc(env(safe-area-inset-bottom,0px) + 14px);background:rgba(18,5,32,.86);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);opacity:0;visibility:hidden;transition:opacity .6s,visibility .6s}
+#explore.open{opacity:1;visibility:visible}
+#explore h2{margin:0 0 .6rem;font:300 clamp(1.5rem,4vw,2.2rem) var(--serif);color:var(--gold);letter-spacing:.12em}
+.bar{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:10px}
+.bar input,.bar select{flex:1 1 200px;min-height:46px;padding:0 1rem;border-radius:12px;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.06);color:var(--ink);font:inherit}
+.bar select option{background:#2a0c3a}
+.bar button{min-height:46px;padding:0 1.1rem;border-radius:12px;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.06)}
+.bar button:hover{background:rgba(255,255,255,.14)}
+#letters{display:flex;gap:6px;overflow-x:auto;padding-bottom:8px;margin-bottom:6px}
+#letters button{flex:0 0 auto;min-width:40px;min-height:40px;border-radius:10px;border:1px solid rgba(255,255,255,.18);background:transparent}
+#letters button[aria-pressed=true]{background:var(--gold);color:#2a0c3a}
+#count{font-size:.8rem;color:var(--mute);margin:2px 0 8px}
+#list{flex:1;overflow-y:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px;align-content:start;padding-bottom:8px}
+#list button{text-align:left;min-height:64px;padding:.7rem 1rem;border-radius:14px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.05);transition:background .3s,border-color .3s}
+#list button:hover{background:rgba(255,156,207,.16);border-color:rgba(255,156,207,.5)}
+#list b{display:block;font-weight:400;font-size:.78rem;letter-spacing:.14em;color:var(--mute)}
+#list span{display:block;font:300 1.35rem/1.3 var(--serif);margin-top:2px}
+#list .na span{font:italic 300 1rem var(--sans);color:var(--mute)}
+#fallback{position:fixed;top:30%;left:0;right:0;text-align:center;padding:0 24px;color:var(--mute)}
+@media(prefers-reduced-motion:reduce){.fade,#detail,#dim{transition-duration:.01s}}
+</style></head>
+<body>
+<canvas id="cv" aria-label="Дэлбээ бүр нь «Би чамд хайртай» гэдгийг олон хэлээр хэлдэг амьд 3D цэцэг"></canvas>
+<div id="dim"></div>
+<div id="fallback" hidden>Энэ төхөөрөмж дээр 3D график ажиллахгүй байна. Гэхдээ доорх товчоор бүх хэлийг үзэж болно.</div>
+<button id="snd" class="fade" aria-pressed="false">Дуу хаалттай</button>
+<header class="fade"><h1>ЦЭЦЭГШИГ ЧАМДАА</h1><p>7,170 өөр хэлээр зөвхөн чамдаа зориулж хэлэх үг. Би чамд хайртай</p></header>
+<footer class="fade"><q>Үхдэг биш байнга утсанд чинь байх цэцэг юм жүү babe</q><button class="cta" id="open">ХЭЛНҮҮДИЙГ СУДЛАХ</button></footer>
+<section id="detail" aria-live="polite"><p id="dName"></p><p id="dText"></p><p id="dPron"></p><p id="dNote"></p><button class="back" id="back">ЦЭЦЭГ РҮҮ БУЦАХ</button></section>
+<section id="explore" aria-label="Хэлний судалгаа" aria-hidden="true">
+<h2>Хэлнүүдийг судлах</h2>
+<div class="bar"><input id="q" type="search" placeholder="Хэл, хэллэг эсвэл бүс нутгаар хайх" aria-label="Хэл хайх"><select id="fam" aria-label="Хэлний бүлгээр шүүх"><option value="">Бүх бүлэг</option></select><button id="rnd">Санамсаргүй хэл</button><button id="ret">Цэцэг рүү буцах</button></div>
+<div id="letters" role="group" aria-label="Цагаан толгойн дарааллаар үзэх"></div>
+<div id="count"></div><div id="list"></div></section>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+// ---------- Хэлний мэдээллийн сан (баталгаажсан түгээмэл хэллэг; text=null бол орчуулга баталгаажаагүй) ----------
+const RAW=[
+["English","English","I love you","aɪ lʌv juː","Indo-European","United Kingdom, United States, worldwide"],
+["Mongolian","Монгол","Би чамд хайртай","Bi chamd khairtai","Mongolic","Mongolia"],
+["French","Français","Je t’aime","zhuh tem","Indo-European","France, Canada, West Africa"],
+["Japanese","日本語","愛してる","ai-shi-te-ru","Japonic","Japan"],
+["Korean","한국어","사랑해","sa-rang-hae","Koreanic","Korea"],
+["Chinese (Mandarin)","中文","我爱你","wǒ ài nǐ","Sino-Tibetan","China, Taiwan, Singapore"],
+["Arabic","العربية","أحبك","uhibbuk","Afroasiatic","Arab world",1],
+["Russian","Русский","Я тебя люблю","ya tye-BYA lyub-LYU","Indo-European","Russia"],
+["Spanish","Español","Te amo","teh AH-mo","Indo-European","Spain, Latin America"],
+["German","Deutsch","Ich liebe dich","ikh LEE-buh dikh","Indo-European","Germany, Austria, Switzerland"],
+["Italian","Italiano","Ti amo","tee AH-mo","Indo-European","Italy"],
+["Portuguese","Português","Eu te amo","eh-oo teh AH-mo","Indo-European","Portugal, Brazil"],
+["Hindi","हिन्दी","मैं तुमसे प्यार करता हूँ","main tum-se pyaar kar-ta hoon (masculine speaker)","Indo-European","India"],
+["Turkish","Türkçe","Seni seviyorum","seh-NEE seh-vee-yo-ROOM","Turkic","Türkiye"],
+["Greek","Ελληνικά","Σε αγαπώ","se a-gha-PO","Indo-European","Greece, Cyprus"],
+["Hebrew","עברית","אני אוהב אותך","ani ohev otkha (masculine speaker)","Afroasiatic","Israel",1],
+["Swahili","Kiswahili","Nakupenda","nah-koo-PEN-dah","Niger-Congo","East Africa"],
+["Dutch","Nederlands","Ik hou van je","ik how van yuh","Indo-European","Netherlands, Belgium"],
+["Swedish","Svenska","Jag älskar dig","yah EL-skar day","Indo-European","Sweden"],
+["Polish","Polski","Kocham cię","KO-ham chyeh","Indo-European","Poland"],
+["Thai","ไทย","ฉันรักคุณ","chan rak khun","Kra-Dai","Thailand"],
+["Vietnamese","Tiếng Việt","Anh yêu em","ang yeu em","Austroasiatic","Vietnam"],
+["Indonesian","Bahasa Indonesia","Aku cinta kamu","AH-koo CHIN-tah KAH-moo","Austronesian","Indonesia"],
+["Persian","فارسی","دوستت دارم","doost-et daa-ram","Indo-European","Iran, Afghanistan, Tajikistan",1],
+["Finnish","Suomi","Minä rakastan sinua","MEE-nah RAH-kas-tahn SEE-noo-ah","Uralic","Finland"],
+["Hungarian","Magyar","Szeretlek","SEH-ret-lek","Uralic","Hungary"],
+["Czech","Čeština","Miluji tě","MIH-loo-yih tyeh","Indo-European","Czechia"],
+["Ukrainian","Українська","Я тебе кохаю","ya teh-BEH ko-KHA-yu","Indo-European","Ukraine"],
+["Welsh","Cymraeg","Rwy’n dy garu di","roo-in duh GAH-ree dee","Indo-European","Wales"],
+["Irish","Gaeilge","Tá grá agam duit","taw graw AH-gum ditch","Indo-European","Ireland"],
+["Latin","Lingua Latina","Te amo","teh AH-moh","Indo-European","Ancient Rome"],
+["Hawaiian","ʻŌlelo Hawaiʻi","Aloha au iā ʻoe","ah-LOH-hah ow ee-AH oh-eh","Austronesian","Hawaiʻi"],
+["Tagalog","Tagalog","Mahal kita","mah-HAL kee-TAH","Austronesian","Philippines"],
+["Bengali","বাংলা","আমি তোমাকে ভালোবাসি","ami to-ma-ke bha-lo-ba-shi","Indo-European","Bangladesh, India"],
+["Tamil","தமிழ்","நான் உன்னை காதலிக்கிறேன்","naan un-nai kaa-dha-li-kki-ren","Dravidian","India, Sri Lanka"],
+["Urdu","اردو","میں تم سے محبت کرتا ہوں","main tum se mohabbat karta hoon (masculine speaker)","Indo-European","Pakistan, India",1],
+["Zulu","isiZulu","Ngiyakuthanda","ngee-yah-koo-TAN-dah","Niger-Congo","South Africa"],
+["Māori","Te Reo Māori","Aroha ahau ki a koe","AH-ro-ha AH-how kee ah KO-eh","Austronesian","New Zealand"],
+["Icelandic","Íslenska","Ég elska þig","yeg EL-ska thikh","Indo-European","Iceland"],
+["Norwegian","Norsk","Jeg elsker deg","yai EL-sker dai","Indo-European","Norway"],
+["Danish","Dansk","Jeg elsker dig","yai EL-sker dai","Indo-European","Denmark"],
+["Romanian","Română","Te iubesc","teh yoo-BESK","Indo-European","Romania, Moldova"],
+["Georgian","ქართული","მიყვარხარ","mi-qvar-khar","Kartvelian","Georgia"],
+["Armenian","Հայերեն","Ես քեզ սիրում եմ","yes kez see-room em","Indo-European","Armenia"],
+["Kazakh","Қазақша","Мен сені жақсы көремін","men seni zhaqsy köremin","Turkic","Kazakhstan"],
+["Basque","Euskara","Maite zaitut","MAI-teh ZAI-toot","Language isolate","Basque Country"],
+["Catalan","Català","T’estimo","teh-STEE-moo","Indo-European","Catalonia, Andorra"],
+["Esperanto","Esperanto","Mi amas vin","mee AH-mahs veen","Constructed language","Worldwide"],
+["Kusunda","Kusunda",null,"","Language isolate","Nepal"]
+];
+const NAME={"English":"Англи","Mongolian":"Монгол","French":"Франц","Japanese":"Япон","Korean":"Солонгос","Chinese (Mandarin)":"Хятад (мандарин)","Arabic":"Араб","Russian":"Орос","Spanish":"Испани","German":"Герман","Italian":"Итали","Portuguese":"Португал","Hindi":"Хинди","Turkish":"Турк","Greek":"Грек","Hebrew":"Еврей","Swahili":"Суахили","Dutch":"Голланд","Swedish":"Швед","Polish":"Польш","Thai":"Тайланд","Vietnamese":"Вьетнам","Indonesian":"Индонез","Persian":"Перс","Finnish":"Финлянд","Hungarian":"Унгар","Czech":"Чех","Ukrainian":"Украин","Welsh":"Уэльс","Irish":"Ирланд","Latin":"Латин","Hawaiian":"Хавай","Tagalog":"Тагалог","Bengali":"Бенгал","Tamil":"Тамил","Urdu":"Урду","Zulu":"Зулу","Māori":"Маори","Icelandic":"Исланд","Norwegian":"Норвеги","Danish":"Дани","Romanian":"Румын","Georgian":"Гүрж","Armenian":"Армен","Kazakh":"Казах","Basque":"Баск","Catalan":"Каталан","Esperanto":"Эсперанто","Kusunda":"Кусунда"};
+const FAM={"Indo-European":"Энэтхэг-Европ","Mongolic":"Монгол хэлний бүлэг","Japonic":"Японик","Koreanic":"Солонгосик","Sino-Tibetan":"Хятад-Төвд","Afroasiatic":"Афро-Азийн","Niger-Congo":"Нигер-Конго","Turkic":"Түрэг","Kra-Dai":"Кра-Дай","Austroasiatic":"Австро-Азийн","Austronesian":"Австронез","Uralic":"Урал","Dravidian":"Дравид","Kartvelian":"Картвел","Language isolate":"Тусгаарлагдмал хэл","Constructed language":"Зохиомол хэл"};
+const REG={"English":"Их Британи, АНУ, дэлхий даяар","Mongolian":"Монгол","French":"Франц, Канад, Баруун Африк","Japanese":"Япон","Korean":"Солонгос","Chinese (Mandarin)":"Хятад, Тайвань, Сингапур","Arabic":"Арабын орнууд","Russian":"Орос","Spanish":"Испани, Латин Америк","German":"Герман, Австри, Швейцарь","Italian":"Итали","Portuguese":"Португал, Бразил","Hindi":"Энэтхэг","Turkish":"Турк","Greek":"Грек, Кипр","Hebrew":"Израиль","Swahili":"Зүүн Африк","Dutch":"Нидерланд, Бельги","Swedish":"Швед","Polish":"Польш","Thai":"Тайланд","Vietnamese":"Вьетнам","Indonesian":"Индонез","Persian":"Иран, Афганистан, Тажикистан","Finnish":"Финлянд","Hungarian":"Унгар","Czech":"Чех","Ukrainian":"Украин","Welsh":"Уэльс","Irish":"Ирланд","Latin":"Эртний Ром","Hawaiian":"Хавайн арлууд","Tagalog":"Филиппин","Bengali":"Бангладеш, Энэтхэг","Tamil":"Энэтхэг, Шри Ланка","Urdu":"Пакистан, Энэтхэг","Zulu":"Өмнөд Африк","Māori":"Шинэ Зеланд","Icelandic":"Исланд","Norwegian":"Норвеги","Danish":"Дани","Romanian":"Румын, Молдав","Georgian":"Гүрж","Armenian":"Армен","Kazakh":"Казахстан","Basque":"Баскийн нутаг","Catalan":"Каталони, Андорра","Esperanto":"Дэлхий даяар","Kusunda":"Балба"};
+const LANGS=RAW.map(a=>({name:NAME[a[0]]||a[0],native:a[1],text:a[2],pron:a[3].replace("(masculine speaker)","(эрэгтэй хүн хэлбэл)"),family:FAM[a[4]]||a[4],region:REG[a[0]]||a[5],rtl:!!a[6],
+  status:a[2]?"verified":"unavailable",source:"Түгээмэл хэллэг (сонгон шалгасан)"}));
+const VER=LANGS.filter(l=>l.text);
+const $=id=>document.getElementById(id);
+
+// ---------- Дэлгэрэнгүй мэдээллийн самбар ----------
+let R=null,onOpenLang=null;
+function showDetail(l){
+  $("dName").textContent=l.name.toUpperCase()+(l.native!==l.name?"  ·  "+l.native:"");
+  const t=$("dText");t.textContent=l.text||"Орчуулга баталгаажаагүй";t.dir=l.rtl?"rtl":"ltr";
+  $("dPron").textContent=l.pron?"“"+l.pron+"”":"";
+  $("dNote").textContent="Цэцэгшиг жамдаа хайртай шүү";
+  document.body.classList.add("focus");$("back").focus({preventScroll:true});
+}
+function openLanguage(l){onOpenLang?onOpenLang(l):showDetail(l)}
+function closeDetail(){document.body.classList.remove("focus");if(R)R.unfocus()}
+
+// ---------- Хэл судлах хэсэг (хайлт, шүүлт, цагаан толгой) ----------
+const ex={q:"",fam:"",letter:""};
+const ini=l=>l.name[0].normalize("NFD")[0].toUpperCase();
+const byName=(a,b)=>a.name.localeCompare(b.name,"mn");
+function renderList(){
+  const q=$("q").value.trim().toLowerCase();
+  const res=LANGS.filter(l=>(!ex.fam||l.family===ex.fam)&&(!ex.letter||ini(l)===ex.letter)&&(!q||[l.name,l.native,l.text||"",l.pron,l.region,l.family].join(" ").toLowerCase().includes(q))).sort(byName);
+  $("list").replaceChildren(...res.map(l=>{const b=document.createElement("button");if(!l.text)b.className="na";
+    const n=document.createElement("b");n.textContent=l.name;const s=document.createElement("span");s.textContent=l.text||"Орчуулга байхгүй";if(l.rtl)s.dir="rtl";
+    b.append(n,s);b.onclick=()=>{setExplore(false);openLanguage(l)};return b}));
+  $("count").textContent=LANGS.length+" бичлэгээс "+res.length+" харагдаж байна · "+VER.length+" баталгаажсан · урт хугацааны зорилт 7,170";
+  if(!res.length)$("list").textContent="Тохирох хэл олдсонгүй. Хайлтаа богиносгох эсвэл шүүлтүүрийг цэвэрлэнэ үү.";
+}
+[...new Set(LANGS.map(l=>l.family))].sort().forEach(f=>{const o=document.createElement("option");o.value=o.textContent=f;$("fam").append(o)});
+const lb=$("letters");
+["Бүгд",...[...new Set(LANGS.map(ini))].sort()].forEach(L=>{const b=document.createElement("button");b.textContent=L;b.setAttribute("aria-pressed",L==="Бүгд");
+  b.onclick=()=>{ex.letter=L==="All"?"":L;[...lb.children].forEach(c=>c.setAttribute("aria-pressed",c===b));renderList()};lb.append(b)});
+$("q").oninput=renderList;$("fam").onchange=e=>{ex.fam=e.target.value;renderList()};
+$("rnd").onclick=()=>{setExplore(false);openLanguage(VER[Math.random()*VER.length|0])};
+function setExplore(o){$("explore").classList.toggle("open",o);$("explore").setAttribute("aria-hidden",!o);if(o){renderList();$("q").focus({preventScroll:true})}else $("open").focus({preventScroll:true})}
+$("open").onclick=()=>setExplore(true);$("ret").onclick=()=>setExplore(false);$("back").onclick=closeDetail;
+addEventListener("keydown",e=>{if(e.key==="Escape"){if($("explore").classList.contains("open"))setExplore(false);else closeDetail()}});
+
+// ---------- Дуу (анхдагчаар унтраалттай, өөрөө үүсгэсэн, эрхтэй хөгжимгүй) ----------
+let ac,master,soundOn=false;
+function initAudio(){
+  ac=new(window.AudioContext||window.webkitAudioContext)();master=ac.createGain();master.gain.value=0;master.connect(ac.destination);
+  const lp=ac.createBiquadFilter();lp.type="lowpass";lp.frequency.value=900;lp.connect(master);
+  [220,277.2,329.6,440].forEach((f,i)=>{const o=ac.createOscillator(),g=ac.createGain(),l=ac.createOscillator(),lg=ac.createGain();
+    o.frequency.value=f;g.gain.value=.07;l.frequency.value=.05+i*.03;lg.gain.value=.05;l.connect(lg);lg.connect(g.gain);o.connect(g);g.connect(lp);o.start();l.start()});
+  const buf=ac.createBuffer(1,ac.sampleRate*2,ac.sampleRate),d=buf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
+  const n=ac.createBufferSource();n.buffer=buf;n.loop=true;const bp=ac.createBiquadFilter();bp.type="bandpass";bp.frequency.value=500;bp.Q.value=.6;
+  const ng=ac.createGain();ng.gain.value=.025;n.connect(bp);bp.connect(ng);ng.connect(master);n.start();
+}
+$("snd").onclick=()=>{try{if(!ac)initAudio();soundOn=!soundOn;ac.resume();master.gain.setTargetAtTime(soundOn?.35:0,ac.currentTime,.4);
+  $("snd").setAttribute("aria-pressed",soundOn);$("snd").textContent=soundOn?"Дуу нээлттэй":"Дуу хаалттай"}catch(e){$("snd").textContent="Дуу ашиглах боломжгүй"}};
+function chime(f){if(!soundOn)return;const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f;g.gain.setValueAtTime(0,ac.currentTime);
+  g.gain.linearRampToValueAtTime(.12,ac.currentTime+.03);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+1.4);o.connect(g);g.connect(master);o.start();o.stop(ac.currentTime+1.5)}
+
+// ---------- 3D цэцэг ----------
+function init3D(){
+  const cv=$("cv"),mobile=matchMedia("(max-width:700px)").matches||/Mobi|Android/i.test(navigator.userAgent);
+  const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let rd;try{rd=new THREE.WebGLRenderer({canvas:cv,antialias:!mobile,alpha:true,powerPreference:"high-performance"})}catch(e){return null}
+  rd.setPixelRatio(Math.min(devicePixelRatio,mobile?1.5:2));rd.toneMapping=THREE.ACESFilmicToneMapping;rd.toneMappingExposure=1.15;rd.outputEncoding=THREE.sRGBEncoding;
+  const scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(45,1,.1,60);
+  const L3=THREE.MathUtils.lerp,cl=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)),ease=x=>x*x*(3-2*x);
+  const rng=a=>()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+  let camZ=9;
+  function resize(){const w=innerWidth,h=innerHeight;rd.setSize(w,h,false);cam.aspect=w/h;camZ=Math.max(8.5,7.6/cam.aspect);cam.updateProjectionMatrix()}
+  addEventListener("resize",resize);resize();
+
+  // Гэрэлтүүлэг
+  scene.add(new THREE.AmbientLight(0xffc9e6,.55));
+  const sun=new THREE.DirectionalLight(0xffe2c8,.9);sun.position.set(3,6,6);scene.add(sun);
+  const rim=new THREE.DirectionalLight(0xc04dff,.7);rim.position.set(-5,2,-4);scene.add(rim);
+  const core=new THREE.PointLight(0xffb55a,1.4,9);core.position.set(0,.4,.2);
+
+  const flower=new THREE.Group();flower.position.y=.2;flower.rotation.x=1.0;flower.scale.setScalar(.001);scene.add(flower);flower.add(core);
+
+  // Бүтэц (текстур): гэрлийн цэг ба дэлбээний судас
+  const dot=(()=>{const c=document.createElement("canvas");c.width=c.height=64;const g=c.getContext("2d"),r=g.createRadialGradient(32,32,0,32,32,32);
+    r.addColorStop(0,"rgba(255,255,255,1)");r.addColorStop(.3,"rgba(255,255,255,.35)");r.addColorStop(1,"rgba(255,255,255,0)");g.fillStyle=r;g.fillRect(0,0,64,64);return new THREE.CanvasTexture(c)})();
+  const vein=(()=>{const c=document.createElement("canvas");c.width=256;c.height=128;const g=c.getContext("2d");g.fillStyle="#fff";g.fillRect(0,0,256,128);
+    g.strokeStyle="rgba(150,40,90,.3)";g.lineWidth=1.2;g.beginPath();g.moveTo(0,64);g.lineTo(256,64);g.stroke();
+    for(let k=0;k<9;k++){const x=14+k*26;for(const s of[-1,1]){g.beginPath();g.moveTo(x,64);g.quadraticCurveTo(x+30,64+s*28,x+72,64+s*60);g.stroke()}}
+    const t=new THREE.CanvasTexture(c);t.anisotropy=4;return t})();
+
+  // Дэлбээний геометр (дэлбээ бүр өөр хэлбэртэй)
+  const PAL=[[.78,.1,.42],[1,.55,.74],[1,.82,.9]];
+  const mix=(a,b,t)=>[L3(a[0],b[0],t),L3(a[1],b[1],t),L3(a[2],b[2],t)];
+  function petalGeo(len,wid,cup,curl,seed){
+    const NU=mobile?10:16,NV=mobile?6:10,r=rng(seed),ph=[r()*6,r()*6,r()*6],pos=[],uv=[],col=[],idx=[],U=[];
+    const rnd=.6+r()*.3,asym=(r()-.5)*.25,hue=(r()-.5)*.08;
+    for(let i=0;i<=NU;i++){const u=i/NU;let w=wid*Math.pow(Math.sin(Math.PI*Math.pow(u,rnd)),.75);w*=1+.07*Math.sin(u*8+ph[0])+.04*Math.sin(u*15+ph[1]);
+      for(let j=0;j<=NV;j++){const v=j/NV*2-1,s=v>0?1+asym:1-asym;
+        const y=cup*v*v*(.35+u)*wid-curl*u*u*u*len*.5+.05*Math.sin(v*4+ph[2])*Math.pow(u,4)*wid*4;
+        pos.push(u*len,y,v*w*s);uv.push(u,(v+1)/2);U.push(u);
+        let c=u<.5?mix(PAL[0],PAL[1],u*2):mix(PAL[1],PAL[2],(u-.5)*2);c=mix(c,[1,.88,.93],Math.abs(v)*.3);
+        col.push(cl(c[0]+hue),cl(c[1]+hue*.5),cl(c[2]-hue*.5));}}
+    for(let i=0;i<NU;i++)for(let j=0;j<NV;j++){const a=i*(NV+1)+j,b=a+1,c=a+NV+1,d=c+1;idx.push(a,c,b,b,c,d)}
+    const g=new THREE.BufferGeometry();g.setAttribute("position",new THREE.Float32BufferAttribute(pos,3));g.setAttribute("uv",new THREE.Float32BufferAttribute(uv,2));
+    g.setAttribute("color",new THREE.Float32BufferAttribute(col,3));g.setIndex(idx);g.computeVertexNormals();
+    g.userData={base:Float32Array.from(pos),U:Float32Array.from(U)};return g;
+  }
+
+  // Дэлбээнүүд: гурван давхарга (гадна, дунд, дотор)
+  const LAYERS=[
+    {n:13,len:2.55,wid:.6,cup:.35,curl:.25,open:.38,closed:1.45,y:0,spd:.018,txt:1,t0:3,t1:5.5},
+    {n:11,len:1.85,wid:.5,cup:.5,curl:.15,open:.78,closed:1.5,y:.08,spd:-.03,txt:1,t0:4.6,t1:7,off:.25},
+    {n:9,len:1.2,wid:.36,cup:.7,curl:.05,open:1.2,closed:1.55,y:.16,spd:.05,txt:0,t0:6,t1:8,off:.5}];
+  const petals=[],meshes=[],rr=rng(7);
+  const glowMat=()=>new THREE.MeshBasicMaterial({color:0xff9ccf,transparent:true,opacity:0,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide});
+  LAYERS.forEach((L,li)=>{for(let i=0;i<L.n;i++){
+    const sz=.9+rr()*.2,geo=petalGeo(L.len*sz,L.wid*sz,L.cup*(.8+rr()*.4),L.curl*(.7+rr()*.6),li*100+i+3);
+    const mat=new THREE.MeshPhysicalMaterial({vertexColors:true,map:vein,side:THREE.DoubleSide,roughness:.42,clearcoat:.35,clearcoatRoughness:.4,emissive:0x6a1744,emissiveIntensity:.14,transparent:true,opacity:.96});
+    const pivot=new THREE.Object3D(),mesh=new THREE.Mesh(geo,mat);pivot.position.y=L.y;mesh.position.x=.12;pivot.add(mesh);
+    const glow=new THREE.Mesh(geo,glowMat());glow.scale.setScalar(1.07);glow.position.y=-.012;mesh.add(glow);
+    const anchor=new THREE.Object3D();anchor.rotation.x=-Math.PI/2;anchor.position.set(L.len*sz*.55,.03,0);mesh.add(anchor);
+    let plane=null,cvs=null;
+    if(L.txt){cvs=document.createElement("canvas");cvs.width=512;cvs.height=192;const tex=new THREE.CanvasTexture(cvs);tex.anisotropy=4;
+      plane=new THREE.Mesh(new THREE.PlaneGeometry(1.2*sz,.45*sz),new THREE.MeshBasicMaterial({map:tex,transparent:true,opacity:0,depthWrite:false,toneMapped:false}));anchor.add(plane)}
+    const p={L,li,pivot,mesh,glow,anchor,plane,cvs,az:i/L.n*Math.PI*2+(L.off||0)+(rr()-.5)*.25,ej:(rr()-.5)*.18,sz,ph:rr()*6.28,f:.5+rr()*.6,lift:0,gl:0,op:0,pend:null,lang:null,flip:false};
+    pivot.rotation.y=p.az;flower.add(pivot);petals.push(p);meshes.push(mesh);mesh.userData.p=p}});
+
+  function drawText(p,l){
+    const c=p.cvs.getContext("2d");c.clearRect(0,0,512,192);let s=78;const font=px=>"500 "+px+"px Jost,'Noto Sans','Noto Sans CJK SC','Segoe UI',system-ui,sans-serif";
+    c.font=font(s);while(c.measureText(l.text).width>470&&s>20){s-=3;c.font=font(s)}
+    c.textAlign="center";c.textBaseline="middle";c.direction=l.rtl?"rtl":"ltr";c.shadowColor="rgba(255,235,245,.7)";c.shadowBlur=6;c.fillStyle="#46102e";
+    c.fillText(l.text,256,96);p.plane.material.map.needsUpdate=true;p.lang=l}
+  const tp=petals.filter(p=>p.plane),shuf=tp.slice().sort(()=>Math.random()-.5);
+  shuf.forEach((p,i)=>drawText(p,VER[i%VER.length]));
+  petals.filter(p=>!p.plane).forEach(p=>p.lang=VER[Math.random()*VER.length|0]);
+
+  // Алтлаг төв
+  const ctr=new THREE.Group();ctr.position.y=.2;flower.add(ctr);
+  const gold=new THREE.Mesh(new THREE.SphereGeometry(.3,24,16),new THREE.MeshPhysicalMaterial({color:0xe8c46a,emissive:0xffa63a,emissiveIntensity:1.3,metalness:.6,roughness:.3}));gold.scale.y=.6;ctr.add(gold);
+  const NS=mobile?70:140,st=new THREE.InstancedMesh(new THREE.SphereGeometry(.028,6,5),new THREE.MeshStandardMaterial({color:0xf3d98b,emissive:0xd9a441,emissiveIntensity:.9}),NS),dm=new THREE.Object3D();
+  for(let k=0;k<NS;k++){const a=k*2.39996,rad=.045*Math.sqrt(k)+.08;dm.position.set(Math.cos(a)*rad,.12+.08*Math.sin(k*.7),Math.sin(a)*rad);dm.updateMatrix();st.setMatrixAt(k,dm.matrix)}ctr.add(st);
+  const halo=new THREE.Sprite(new THREE.SpriteMaterial({map:dot,color:0xffc46a,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,opacity:0}));halo.scale.setScalar(2.6);ctr.add(halo);
+
+  // Иш ба үр
+  const curve=new THREE.CatmullRomCurve3([new THREE.Vector3(.2,-3.1,0),new THREE.Vector3(-.2,-2,.05),new THREE.Vector3(.12,-.9,-.05),new THREE.Vector3(0,.15,-.12)]);
+  const stem=new THREE.Mesh(new THREE.TubeGeometry(curve,48,.07,8),new THREE.MeshStandardMaterial({color:0x3f7a5a,emissive:0x12301f,roughness:.6}));scene.add(stem);
+  const stemN=stem.geometry.index.count;
+  const seed=new THREE.Sprite(new THREE.SpriteMaterial({map:dot,color:0xffb4de,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false}));seed.position.set(.2,-3.1,0);scene.add(seed);
+
+  // Хөвөх тоосонцор
+  const NP=mobile?220:520,pp=new Float32Array(NP*3),pv=[];
+  for(let i=0;i<NP;i++){pp.set([(Math.random()-.5)*14,(Math.random()-.5)*8,(Math.random()-.5)*6],i*3);pv.push(.05+Math.random()*.15)}
+  const pg=new THREE.BufferGeometry();pg.setAttribute("position",new THREE.BufferAttribute(pp,3));
+  const pm=new THREE.PointsMaterial({size:.09,map:dot,color:0xffe3b8,transparent:true,opacity:0,blending:THREE.AdditiveBlending,depthWrite:false,sizeAttenuation:true});scene.add(new THREE.Points(pg,pm));
+
+  // Харилцан үйлдлийн төлөв
+  const ray=new THREE.Raycaster(),ndc=new THREE.Vector2(),V=new THREE.Vector3();
+  let T=0,spin=0,focus=null,hover=null,mx=0,my=0,needHover=false,down=null,lastSwap=0;
+  const fpos=new THREE.Vector3(),fnorm=new THREE.Vector3(),fup=new THREE.Vector3(),lookAt=new THREE.Vector3(0,.1,0),idle=new THREE.Vector3();
+  cam.position.set(0,.4,camZ);const spdT=reduce?4:1,clock=new THREE.Clock();
+  const ready=()=>T>6.5;
+  function pick(x,y){ndc.set(x/innerWidth*2-1,-(y/innerHeight*2-1));ray.setFromCamera(ndc,cam);const h=ray.intersectObjects(meshes,false);return h.length?h[0].object.userData.p:null}
+  cv.addEventListener("pointermove",e=>{mx=e.clientX/innerWidth*2-1;my=-(e.clientY/innerHeight*2-1);if(e.pointerType==="mouse"&&!focus&&ready()){const p=pick(e.clientX,e.clientY);hover=p;cv.style.cursor=p?"pointer":"default"}});
+  cv.addEventListener("pointerdown",e=>{down=[e.clientX,e.clientY]});
+  cv.addEventListener("pointerup",e=>{if(!down||focus||!ready())return;const moved=Math.hypot(e.clientX-down[0],e.clientY-down[1]);down=null;if(moved>8)return;const p=pick(e.clientX,e.clientY);if(p)focusPetal(p)});
+  function focusPetal(p){focus=p;hover=null;chime(660);showDetail(p.lang)}
+  onOpenLang=l=>{if(!ready()){showDetail(l);return}let p=petals.find(q=>q.lang===l);
+    if(!p){p=tp[Math.random()*tp.length|0];if(p.plane){drawText(p,l);p.op=0}else p.lang=l}
+    if(!l.text){showDetail(l);return}focusPetal(p)};
+  R={unfocus(){focus=null;chime(520)}};
+
+  function frame(){
+    requestAnimationFrame(frame);
+    const dt=Math.min(clock.getDelta(),.05),t=clock.elapsedTime;T+=dt*spdT;if(!focus)spin+=dt;
+    // Цэцэглэх оршил хөдөлгөөн
+    const g=ease(cl((T-1)/2.4));stem.geometry.setDrawRange(0,Math.floor(stemN*g/3)*3);
+    seed.material.opacity=1-ease(cl((T-3.2)/1.2));seed.scale.setScalar(.25+.12*Math.sin(t*4)+g*.2);
+    const fs=ease(cl((T-2.7)/1.6));flower.visible=T>2.6;
+    flower.scale.setScalar((.15+.85*fs)*(1+.025*Math.sin(t*.9)));
+    const cb=ease(cl((T-6.6)/2));halo.material.opacity=cb*(.55+.15*Math.sin(t*1.3));core.intensity=cb*(1.5+.3*Math.sin(t*1.3));
+    pm.opacity=ease(cl((T-.5)/3))*(.55+.15*Math.sin(t*.8));
+    if(T>8&&!document.body.classList.contains("ready"))document.body.classList.add("ready");
+    const amp=reduce?.3:1;
+    for(const p of petals){const L=p.L,b=ease(cl((T-L.t0)/(L.t1-L.t0)));
+      p.pivot.rotation.y=p.az+spin*L.spd;
+      p.mesh.rotation.z=L3(L.closed,L.open,b)+(b>0?p.ej:0)+.05*amp*Math.sin(t*p.f+p.ph)*b;
+      p.mesh.rotation.x=.05*amp*Math.sin(t*.6*p.f+p.ph*2)*b;
+      const s=p.sz*(.4+.6*b);p.mesh.scale.setScalar(s>0?s/p.sz:1);
+      const ps=p.mesh.geometry.attributes.position,a=ps.array,bs=p.mesh.geometry.userData.base,U=p.mesh.geometry.userData.U,sw=.09*amp*b;
+      for(let k=0;k<U.length;k++){const u=U[k];a[k*3+1]=bs[k*3+1]+sw*u*u*Math.sin(t*p.f*1.3+p.ph+u*2.2)}ps.needsUpdate=true;
+      const tl=p===focus?1:0;p.lift+=(tl-p.lift)*(1-Math.exp(-dt*4));p.mesh.position.y=p.lift*.4;
+      const tg=p===focus?.5:p===hover?.28:0;p.gl+=(tg-p.gl)*(1-Math.exp(-dt*7));p.glow.material.opacity=p.gl;p.mesh.material.emissiveIntensity=.14+p.gl*.9;
+      if(p.plane){if(!focus){const f=Math.cos(p.pivot.rotation.y)<0;if(f!==p.flip){p.flip=f;p.plane.rotation.z=f?Math.PI:0}}
+        const tgt=p.pend?0:1;p.op+=(tgt-p.op)*(1-Math.exp(-dt*6));
+        if(p.pend&&p.op<.04){drawText(p,p.pend);p.pend=null}
+        p.plane.material.opacity=p.op*cl((b-.6)/.4)}}
+    // Дэлбээн дээрх хэлийг үе үе солих
+    if(T>8.5&&!focus&&t-lastSwap>2.4){lastSwap=t;const shown=new Set(tp.map(p=>p.pend||p.lang)),pool=VER.filter(l=>!shown.has(l));
+      const c=tp.filter(p=>!p.pend&&p!==hover);if(pool.length&&c.length)c[Math.random()*c.length|0].pend=pool[Math.random()*pool.length|0]}
+    // Тоосонцрын хөдөлгөөн
+    for(let i=0;i<NP;i++){const k=i*3;pp[k+1]+=pv[i]*dt*amp;pp[k]+=Math.sin(t*.3+i)*.002*amp;if(pp[k+1]>4.2)pp[k+1]=-4.2}pg.attributes.position.needsUpdate=true;
+    // Камерын хөдөлгөөн
+    flower.updateMatrixWorld(true);let tgt,lk,up=V.set(0,1,0);const k=1-Math.exp(-dt*2.6);
+    if(focus){const a=focus.anchor;a.getWorldPosition(fpos);fnorm.set(0,0,1).transformDirection(a.matrixWorld);fup.set(0,1,0).transformDirection(a.matrixWorld);
+      tgt=fpos.clone().addScaledVector(fnorm,mobile?2.5:2.1);lk=fpos.clone().addScaledVector(fup,-.55);up=fup}
+    else{idle.set(mx*.6,.4+my*.3,camZ);tgt=idle;lk=new THREE.Vector3(0,.1,0)}
+    cam.position.lerp(tgt,k);lookAt.lerp(lk,k);cam.up.lerp(up,k).normalize();cam.lookAt(lookAt);
+    rd.render(scene,cam);
+  }
+  frame();
+  addEventListener("pagehide",()=>{petals.forEach(p=>{p.mesh.geometry.dispose();p.mesh.material.dispose();p.glow.material.dispose();if(p.plane){p.plane.material.map.dispose();p.plane.material.dispose()}});
+    stem.geometry.dispose();pg.dispose();pm.dispose();dot.dispose();vein.dispose();rd.dispose()});
+  return true;
+}
+if(!init3D()){$("fallback").hidden=false;document.body.classList.add("ready")}
+</script>
+</body></html>
